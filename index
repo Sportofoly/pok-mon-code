@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Pokédex</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  /* ⬇️ CLE DU FIX : la page laisse passer les clics par défaut */
+  html, body {
+    height: 100%;
+    background: transparent;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    pointer-events: none; /* tout traverse vers le plateau en arrière-plan */
+  }
+
+  /* ── Bouton Pokédex (cliquable) ── */
+  #pokedex-btn {
+    cursor: pointer;
+    background: none;
+    border: none;
+    padding: 0;
+    display: block;
+    transition: transform 0.12s ease, filter 0.12s ease;
+    pointer-events: auto; /* ⬅️ on réactive les clics ici */
+  }
+  #pokedex-btn:hover  { transform: translateY(-4px) scale(1.05); filter: drop-shadow(0 8px 18px rgba(0,0,0,0.4)); }
+  #pokedex-btn:active { transform: translateY(2px) scale(0.97); filter: none; }
+
+  /* ── Overlay ── */
+  #overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.4);
+    display: none;
+    z-index: 9998;
+    pointer-events: auto; /* ⬅️ quand visible, il bloque (et capture le clic pour fermer) */
+  }
+
+  /* ── Panneau coulissant ── */
+  #panel {
+    position: fixed;
+    top: 0;
+    right: -520px;
+    width: 500px;
+    height: 100vh;
+    background: white;
+    z-index: 9999;
+    transition: right 0.3s ease;
+    box-shadow: -6px 0 20px rgba(0,0,0,0.4);
+    border-left: 5px solid #cc0000;
+    pointer-events: auto; /* ⬅️ panneau toujours interactif quand visible */
+  }
+  #panel.open { right: 0; }
+
+  #close {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    z-index: 10000;
+    background: #ff4d4d;
+    color: white;
+    border: none;
+    border-radius: 50%;
+    width: 35px;
+    height: 35px;
+    font-size: 20px;
+    line-height: 1;
+    cursor: pointer;
+  }
+
+  #panel iframe {
+    width: 100%;
+    height: 100%;
+    border: none;
+  }
+</style>
+</head>
+<body>
+
+<!-- Bouton SVG Pokédex -->
+<button id="pokedex-btn" title="Ouvrir le Pokédex" onclick="openPanel()">
+  <svg width="110" height="160" viewBox="0 0 110 160" xmlns="http://www.w3.org/2000/svg">
+    <rect x="8" y="6" width="94" height="148" rx="16" fill="#cc0000" stroke="#880000" stroke-width="2.5"/>
+    <rect x="8" y="6" width="18" height="148" rx="14" fill="#dd1111"/>
+    <circle cx="30" cy="32" r="13" fill="#1a6fc4" stroke="#0d4a8a" stroke-width="2"/>
+    <circle cx="30" cy="32" r="8"  fill="#3a9fd4"/>
+    <circle cx="27" cy="29" r="3"  fill="#7dd4f5" opacity="0.6"/>
+    <circle cx="52" cy="26" r="4" fill="#ffcc00" stroke="#b88c00" stroke-width="1"/>
+    <circle cx="63" cy="26" r="4" fill="#ff4444" stroke="#aa1111" stroke-width="1"/>
+    <circle cx="74" cy="26" r="4" fill="#44cc44" stroke="#118811" stroke-width="1"/>
+    <path d="M48 36 Q55 40 90 38" fill="none" stroke="#aa0000" stroke-width="1.2" opacity="0.6"/>
+    <path d="M48 40 Q55 44 90 42" fill="none" stroke="#aa0000" stroke-width="0.8" opacity="0.4"/>
+    <rect x="18" y="50" width="74" height="62" rx="6" fill="#e8e8e8" stroke="#aaaaaa" stroke-width="1.5"/>
+    <rect x="22" y="54" width="66" height="54" rx="4" fill="#555555"/>
+    <rect x="24" y="55" width="28" height="10" rx="2" fill="#888888" opacity="0.4"/>
+    <circle cx="48" cy="112" r="2.5" fill="#cc0000"/>
+    <circle cx="62" cy="112" r="2.5" fill="#cc0000"/>
+    <rect x="82" y="100" width="7" height="2" rx="1" fill="#aaaaaa"/>
+    <rect x="82" y="104" width="7" height="2" rx="1" fill="#aaaaaa"/>
+    <rect x="82" y="108" width="7" height="2" rx="1" fill="#aaaaaa"/>
+    <circle cx="22" cy="126" r="5" fill="#ee2222" stroke="#990000" stroke-width="1.5"/>
+    <rect x="32" y="122" width="18" height="8" rx="4" fill="#222222" stroke="#111" stroke-width="1"/>
+    <rect x="38" y="133" width="34" height="10" rx="5" fill="#00cccc" stroke="#008888" stroke-width="1.5"/>
+    <rect x="78" y="118" width="9" height="22" rx="2" fill="#222222" stroke="#111" stroke-width="1"/>
+    <rect x="72" y="124" width="22" height="9"  rx="2" fill="#222222" stroke="#111" stroke-width="1"/>
+    <rect x="79" y="125" width="7" height="7"   rx="1" fill="#333333"/>
+    <rect x="14" y="143" width="50" height="14" rx="7" fill="#33cc33" stroke="#1a8a1a" stroke-width="2"/>
+    <rect x="18" y="145" width="22" height="5"  rx="3" fill="#66ee66" opacity="0.5"/>
+  </svg>
+</button>
+
+<!-- Overlay -->
+<div id="overlay" onclick="closePanel()"></div>
+
+<!-- Panneau coulissant -->
+<div id="panel">
+  <button id="close" onclick="closePanel()">×</button>
+  <iframe src="https://sportofoly.github.io/Pok-dex-version-final-/"></iframe>
+</div>
+
+<script>
+  function openPanel() {
+    document.getElementById('panel').classList.add('open');
+    document.getElementById('overlay').style.display = 'block';
+  }
+  function closePanel() {
+    document.getElementById('panel').classList.remove('open');
+    document.getElementById('overlay').style.display = 'none';
+  }
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') closePanel(); });
+</script>
+</body>
+</html>
